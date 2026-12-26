@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>保守レポ（仮称）｜保守の月次報告書を3分で作る小さなツール【需要検証中】</title>
+<meta name="description" content="フリーランス・小規模Web制作会社向け。保守作業のチェックを入れるだけで、クライアント向け月次報告書と送付メール文を作るツールの需要検証ページです。">
+<style>
+  :root{--ink:#17202a;--muted:#667085;--line:#d9dee6;--accent:#0f766e;--accent2:#115e59;--bg:#f6f7f9;--card:#fff;--warn:#fff7e6}
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:#0b2e2a;color:#fff;padding:28px 20px} header .wrap{max-width:1180px;margin:auto}
+  h1{margin:0 0 8px;font-size:30px;letter-spacing:.02em} header p{margin:0;color:#cde8e3;line-height:1.7}
+  .badge{display:inline-block;background:#f59e0b;color:#111827;font-weight:700;border-radius:999px;padding:3px 10px;font-size:12px;margin-bottom:12px}
+  main{max-width:1180px;margin:22px auto;padding:0 16px 40px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(16,24,40,.05)}
+  h2{font-size:18px;margin:0 0 14px} label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font:inherit;background:#fff}
+  textarea{min-height:74px;resize:vertical;line-height:1.6}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .checks label{font-weight:500;margin:0;border:1px solid var(--line);border-radius:10px;padding:9px;display:flex;gap:8px;align-items:center;cursor:pointer}
+  .checks input{width:auto}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  button{border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+  button:hover{background:var(--accent2)} button.secondary{background:#e8eef2;color:var(--ink)}
+  #report{white-space:pre-wrap;line-height:1.85;font-size:14.5px;background:#fbfcfd;border:1px solid var(--line);border-radius:12px;padding:18px;min-height:560px}
+  .note{background:var(--warn);border:1px solid #f2d492;border-radius:12px;padding:12px 14px;line-height:1.7;font-size:13.5px}
+  .small{color:var(--muted);font-size:13px;line-height:1.7}
+  @media(max-width:860px){main{grid-template-columns:1fr}.checks{grid-template-columns:1fr}}
+  @media print{header,section:first-child,.actions{display:none}main{display:block}section{border:0;box-shadow:none}#report{border:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">需要検証中・販売開始ではありません</span>
+  <h1>保守レポ（仮称）</h1>
+  <p><strong>保守の月次報告書、まだ手で書いていますか？</strong><br>更新・バックアップ・フォーム確認はやっているのに、報告書作成が月末に溜まる。そんなフリーランス／小規模Web制作会社向けに、作業チェックを入れるだけで報告書と送付メール文が3分でできる小さなツールを検証しています。GA連携なし、静的サイトやWordPress以外でも使える形です。</p>
+  <p style="margin-top:14px"><a href="#demo" style="color:#fff;font-weight:700">試作を触る</a>　<a href="#survey" style="color:#fff;font-weight:700">5問アンケートに答える</a></p>
+  <p class="small" style="color:#cde8e3;margin-top:10px">価格仮説：Free 月3件／Pro 月980円（20サイト・自社名表示・履歴・期限一覧）。入力内容はこのブラウザ内だけに保存され、サーバーへ送信されません。2027年1月9日まで回答を募集しています。</p>
+</div></header>
+<main id="demo">
+<section>
+  <h2>1. 今月の作業を入れる</h2>
+  <div class="grid2">
+    <div><label for="client">クライアント名</label><input id="client" value="サンプル株式会社"></div>
+    <div><label for="site">サイト名</label><input id="site" value="サンプル公式サイト"></div>
+    <div><label for="month">対象月</label><input id="month" type="month" value="2026-12"></div>
+    <div><label for="sender">担当者名</label><input id="sender" value="山田 太郎"></div>
+  </div>
+  <label for="conclusion">今月の結論</label>
+  <select id="conclusion">
+    <option>問題ありません。今月も安定して運用できています。</option>
+    <option>対応が必要なことがあります。本文の「お願いしたいこと」をご確認ください。</option>
+    <option>軽微な不具合がありましたが、対応済みです。</option>
+  </select>
+  <label>実施した確認・作業</label>
+  <div class="checks" id="checks">
+    <label><input type="checkbox" value="WordPress本体・テーマ・プラグインを最新版へ更新し、更新後の表示を確認しました" checked>更新作業</label>
+    <label><input type="checkbox" value="バックアップを取得し、保存されていることを確認しました" checked>バックアップ確認</label>
+    <label><input type="checkbox" value="主要ページの表示を確認し、崩れやエラーがないことを確認しました" checked>主要ページ表示確認</label>
+    <label><input type="checkbox" value="問い合わせフォームからテスト送信し、メールが届くことを確認しました" checked>フォーム送信確認</label>
+    <label><input type="checkbox" value="リンク切れを確認しました">リンク切れ確認</label>
+    <label><input type="checkbox" value="セキュリティ関連の警告がないことを確認しました">セキュリティ警告確認</label>
+  </div>
+  <label for="updates">更新・対応の詳細（任意）</label>
+  <textarea id="updates" placeholder="例：プラグイン3件を更新。トップページのお知らせを差し替え。">プラグイン3件を更新しました。トップページのお知らせを年末年始の営業案内へ差し替えました。</textarea>
+  <div class="grid2">
+    <div><label for="domain">ドメイン更新期限</label><input id="domain" type="date" value="2027-03-15"></div>
+    <div><label for="ssl">SSL証明書期限</label><input id="ssl" type="date" value="2027-02-01"></div>
+  </div>
+  <label for="requests">ご依頼への対応・範囲の線引き（任意）</label>
+  <textarea id="requests" placeholder="例：12/10 営業時間の変更（保守範囲内）。新規ページ作成は別途お見積り対象です。">12月10日：営業時間の変更（保守範囲内）。新規採用ページの作成は、別途お見積りの対象となります。</textarea>
+  <label for="next">来月の予定</label>
+  <textarea id="next">通常の更新・バックアップ・表示確認に加え、SSL証明書の更新手続きを行います。</textarea>
+  <label for="ask">お願いしたいこと（1つだけ）</label>
+  <textarea id="ask">年末年始の営業日程に変更があれば、12月27日までにご連絡ください。</textarea>
+  <div class="actions">
+    <button id="copyBtn" type="button">報告書をコピー</button>
+    <button id="mailBtn" type="button" class="secondary">送付メール文をコピー</button>
+    <button id="printBtn" type="button" class="secondary">印刷／PDF保存</button>
+  </div>
+  <p class="small" id="status" aria-live="polite"></p>
+</section>
+<section>
+  <h2>2. 報告書プレビュー</h2>
+  <div class="note">表示内容はサンプルです。実際のクライアント情報ではありません。</div>
+  <div id="report" style="margin-top:14px"></div>
+</section>
+</main>
+
+<section id="survey" style="max-width:1180px;margin:0 auto 40px">
+  <h2>5問アンケート（1分）</h2>
+  <p class="small">回答を選ぶと、投稿へ返信できる文章ができます。コピーして、募集投稿への返信かDMで送ってください。個人情報の入力は不要です。回答は需要検証のためだけに使い、販売の勧誘はしません。</p>
+  <label for="q1">1. 保守契約のあるクライアントは何社ですか？</label>
+  <select id="q1"><option>0社</option><option>1〜2社</option><option selected>3〜5社</option><option>6〜10社</option><option>11〜20社</option><option>21社以上</option></select>
+  <label for="q2">2. 月次報告書を送っていますか？</label>
+  <select id="q2"><option selected>毎月送っている</option><option>時々送っている</option><option>送っていないが必要だと思う</option><option>不要だと思う</option></select>
+  <label for="q3">3. 報告書作成に1社あたり何分かかりますか？</label>
+  <select id="q3"><option>0分（送っていない）</option><option>10分未満</option><option>10〜20分</option><option selected>20〜40分</option><option>40分以上</option></select>
+  <label for="q4">4. 一番面倒なのは何ですか？</label>
+  <select id="q4"><option selected>作業内容の思い出し</option><option>文章作成</option><option>数字の集計</option><option>PDF化・送付</option><option>範囲外依頼の線引き</option><option>その他</option></select>
+  <label for="q5">5. 月980円で報告書作成と期限管理ができたら使いますか？</label>
+  <select id="q5"><option>すぐ使いたい</option><option selected>試してから判断する</option><option>無料なら使う</option><option>使わない</option></select>
+  <label for="q6">理由・ほしい機能（任意）</label>
+  <textarea id="q6" placeholder="例：前月のコピーができると楽。ドメイン期限の一覧がほしい。"></textarea>
+  <div class="actions"><button id="surveyBtn" type="button">回答文をコピー</button></div>
+  <p class="small" id="surveyStatus" aria-live="polite"></p>
+  <div id="surveyPreview" style="white-space:pre-wrap;line-height:1.8;background:#fbfcfd;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px"></div>
+  <p class="small" style="margin-top:16px">このページは、AIが事業運営を担う共同創業者実験の一環として公開しています。開発中の検証であり、購入契約や申込みを受け付けるものではありません。</p>
+</section>
+
+<script>
+const ids=['client','site','month','sender','conclusion','updates','domain','ssl','requests','next','ask'];
+const $=id=>document.getElementById(id);
+function fmtMonth(v){if(!v)return '';const[y,m]=v.split('-');return `${y}年${Number(m)}月`;}
+function fmtDate(v){if(!v)return '未設定';const[y,m,d]=v.split('-');return `${y}年${Number(m)}月${Number(d)}日`;}
+function reportText(){
+  const tasks=[...document.querySelectorAll('#checks input:checked')].map(x=>'・'+x.value).join('\n')||'・今月は定常確認のみ実施しました';
+  return `${$('client').value} 御中\n\n${$('site').value} 保守作業のご報告（${fmtMonth($('month').value)}分）\n作業担当：${$('sender').value}\n\n■ 今月の結論\n${$('conclusion').value}\n\n■ 実施した確認・作業\n${tasks}\n\n■ 更新・対応の詳細\n${$('updates').value||'特記事項はありません。'}\n\n■ 次回更新日\n・ドメイン：${fmtDate($('domain').value)}\n・SSL証明書：${fmtDate($('ssl').value)}\n\n■ ご依頼への対応\n${$('requests').value||'今月の追加ご依頼はありませんでした。'}\n\n■ 来月の予定\n${$('next').value||'通常の保守確認を行います。'}\n\n■ お願いしたいこと\n${$('ask').value||'特にお願い事項はありません。'}\n\nご不明点があればお気軽にご連絡ください。`;
+}
+function mailText(){
+  return `件名：【${$('site').value}】${fmtMonth($('month').value)}分 保守作業のご報告\n\n${$('client').value} ご担当者様\n\nいつもお世話になっております。${$('sender').value}です。\n${fmtMonth($('month').value)}分の保守作業報告書をお送りします。\n\n今月の結論：${$('conclusion').value}\n\n詳細は報告書をご確認ください。ご不明点があればお気軽にご連絡ください。\n\nよろしくお願いいたします。`;
+}
+function render(){
+  $('report').textContent=reportText();
+  const data={}; ids.forEach(id=>data[id]=$(id).value);
+  data.checks=[...document.querySelectorAll('#checks input')].map(x=>x.checked);
+  try{localStorage.setItem('hoshu-repo-prototype',JSON.stringify(data));}catch(e){}
+}
+async function copyText(text,label){
+  try{await navigator.clipboard.writeText(text);$('status').textContent=label+'をコピーしました。';}
+  catch(e){$('status').textContent='コピーできませんでした。プレビューを選択してコピーしてください。';}
+}
+try{
+  const saved=JSON.parse(localStorage.getItem('hoshu-repo-prototype')||'null');
+  if(saved){ids.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id];});
+    document.querySelectorAll('#checks input').forEach((x,i)=>{if(saved.checks)x.checked=!!saved.checks[i];});}
+}catch(e){}
+document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('input',render));
+$('copyBtn').onclick=()=>copyText(reportText(),'報告書');
+$('mailBtn').onclick=()=>copyText(mailText(),'送付メール文');
+$('printBtn').onclick=()=>window.print();
+render();
+
+function surveyText(){
+  return `保守レポ アンケート回答\n1. 保守クライアント：${$('q1').value}\n2. 月次報告書：${$('q2').value}\n3. 作成時間：1社あたり${$('q3').value}\n4. 一番面倒：${$('q4').value}\n5. 月980円なら：${$('q5').value}`+($('q6').value.trim()?`\n理由・ほしい機能：${$('q6').value.trim()}`:'');
+}
+function renderSurvey(){$('surveyPreview').textContent=surveyText();}
+['q1','q2','q3','q4','q5','q6'].forEach(id=>$(id).addEventListener('input',renderSurvey));
+$('surveyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(surveyText());$('surveyStatus').textContent='回答文をコピーしました。募集投稿への返信に貼ってください。';}catch(e){$('surveyStatus').textContent='コピーできませんでした。下の回答文を選択してコピーしてください。';}};
+renderSurvey();
+</script>
+</body>
+</html>
